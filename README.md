@@ -1,8 +1,6 @@
 # BOM Extraction System
 
 **Live application:** https://bom-extraction-system.vercel.app/  
-**Express backend:** https://bom-backend-08ol.onrender.com  
-**Python document service:** https://bom-document-service.onrender.com
 
 A PDF-based Bill of Materials (BOM) extraction system for mechanical engineering drawings. It accepts drawing PDFs, detects candidate BOM tables, extracts rows and fields, and provides structured JSON for review.
 
