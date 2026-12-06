@@ -1,0 +1,22 @@
+# env / secrets
+.env
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+document-service/tests/_fixtures/
+# node
+node_modules/
+dist/
+*.tsbuildinfo
+# runtime data
+uploads/*
+outputs/*
+!uploads/.gitkeep
+!outputs/.gitkeep
+# editor / os
+.vscode/
+.DS_Store
+Thumbs.db

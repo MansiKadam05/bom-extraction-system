@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-steel-100 text-steel-800 antialiased; }
+}
+
+@layer components {
+  .card { @apply rounded-lg border border-steel-200 bg-white shadow-sm; }
+  .card-title { @apply flex items-center gap-2 border-b border-steel-200 px-4 py-3 text-sm font-semibold uppercase tracking-wide text-steel-700; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-safety-500 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-safety-500 text-steel-900 hover:bg-safety-600; }
+  .btn-dark { @apply bg-steel-800 text-white hover:bg-steel-900; }
+  .btn-ghost { @apply border border-steel-300 bg-white text-steel-700 hover:bg-steel-50; }
+}
+
+.grid-bg {
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
+.indeterminate { animation: slide 1.4s ease-in-out infinite; }
