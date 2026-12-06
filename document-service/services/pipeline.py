@@ -73,7 +73,7 @@ def process_pdf(path: str, filename: str = "drawing.pdf", force_ocr: bool = Fals
         metadata = extract_metadata(pages)
         page_info = [
             {"page": p.number, "mode": p.mode, "word_count": len(p.words),
-             "width_pt": round(p.width, 1), "height_pt": round(p.height, 1)}
+             "width_pt": round(p.width, 1), "height_pt": round(p.height, 1),"drawing_number": extract_metadata([p]).get("drawing_number")}
             for p in pages
         ]
         return build_result(filename, metadata, page_info, doc.backend, tables, warnings, time.time() - started)

@@ -17,48 +17,102 @@ from .common import normalize_text, snake_case
 # Whole-heading synonyms  (normalised: lower-case, no accents/punctuation)  ->  standard key
 # English + a few French/German terms that are common on European drawings.
 # --------------------------------------------------------------------------------------
+
 SYNONYMS: Dict[str, List[str]] = {
-    "mark": ["mark", "marks", "repere", "rep", "mk"],
+    "mark": [
+        "mark", "marks", "repere", "rep", "mk"
+    ],
+
     "item_number": [
-        "item", "items", "item no", "item number", "item nr", "item num", "itm", "pos", "pos no",
-        "pos nr", "position", "position no", "position number", "no", "nr", "n", "num", "number",
+        "item", "items", "item no", "item number", "item nr", "item num",
+        "itm", "pos", "pos no", "pos nr", "position", "position no",
+        "position number", "no", "nr", "n", "num", "number",
         "ref no", "bom item", "line", "line item", "line no",
+        "find no", "find number", "s no", "sno", "sl no", "sr no",
+        "serial no", "balloon"
     ],
-    "part_name": [
-        "designation", "part name", "name", "component", "component name", "part", "nomenclature",
-        "benennung", "part designation", "name of part", "designation of part",
-        "component designation", "item name", "part title",
-    ],
-    "description": ["description", "desc", "descr", "item description", "part description"],
+
     "part_number": [
-        "part number", "part no", "part nr", "part num", "p n", "pn", "article number",
-        "article no", "art no", "catalog number", "catalogue number", "cat no",
+        "part number", "part no", "part nr", "part num", "p n", "pn",
+        "article number", "article no", "art no", "catalog number",
+        "catalogue number", "cat no", "drawing no", "dwg no",
+        "drawing number", "article"
     ],
+
+    "part_name": [
+        "designation", "component name", "part name"
+    ],
+
+    "description": [
+        "description", "desc", "descr", "item description",
+        "part description"
+    ],
+
     "quantity": [
-        "quantity", "qty", "qte", "quantite", "q ty", "qty req", "qty reqd", "qty required",
-        "no off", "number off", "nb", "nbr", "pcs", "pieces", "menge", "stk", "stuck", "count",
-        "quantity required", "total qty",
+        "quantity", "qty", "qte", "quantite", "q ty", "qty req",
+        "qty reqd", "qty required", "no off", "number off", "nb",
+        "nbr", "pcs", "pieces", "menge", "stk", "stuck", "count",
+        "quantity required", "total qty", "reqd", "req d",
+        "qty per", "qty assy"
     ],
-    "material": ["material", "materials", "matiere", "materiau", "werkstoff", "mat", "material type"],
-    "material_grade": ["material grade", "grade", "mat grade", "grade of material"],
+
+    "material": [
+        "material", "materials", "matiere", "materiau", "werkstoff",
+        "mat", "material type", "matl", "material spec", "mtl"
+    ],
+
+    "material_grade": [
+        "material grade", "grade", "mat grade", "grade of material"
+    ],
+
     "supplier_name": [
-        "supplier", "supplier name", "vendor", "vendor name", "manufacturer", "manufacturer name",
-        "maker", "fournisseur", "supplier manufacturer", "supplier or manufacturer",
+        "supplier", "supplier name", "vendor", "vendor name",
+        "manufacturer", "manufacturer name", "maker", "fournisseur",
+        "supplier manufacturer", "supplier or manufacturer"
     ],
+
     "supplier_reference": [
-        "supplier reference", "supplier ref", "supplier reference no", "supplier reference number",
-        "supplier ref no", "vendor reference", "vendor ref", "manufacturer reference",
-        "manufacturer ref", "reference supplier", "ref supplier",
+        "supplier reference", "supplier ref", "supplier reference no",
+        "supplier reference number", "supplier ref no",
+        "vendor reference", "vendor ref", "manufacturer reference",
+        "manufacturer ref", "reference supplier", "ref supplier"
     ],
-    "dimensions": ["dimensions", "dimension", "dim", "dims", "size", "overall dimensions"],
-    "length": ["length", "longueur", "len", "lg"],
-    "width": ["width", "largeur"],
-    "height": ["height", "hauteur"],
-    "thickness": ["thickness", "thick", "thk", "epaisseur", "ep"],
-    "diameter": ["diameter", "dia", "diametre"],
-    "weight": ["weight", "mass", "poids", "wt", "gewicht", "masse"],
-    "remarks": ["remarks", "remark", "notes", "note", "comments", "comment", "observations"],
+
+    "dimensions": [
+        "dimensions", "dimension", "dim", "dims", "size",
+        "overall dimensions"
+    ],
+
+    "length": [
+        "length", "longueur", "len", "lg"
+    ],
+
+    "width": [
+        "width", "largeur"
+    ],
+
+    "height": [
+        "height", "hauteur"
+    ],
+
+    "thickness": [
+        "thickness", "thick", "thk", "epaisseur", "ep"
+    ],
+
+    "diameter": [
+        "diameter", "dia", "diametre"
+    ],
+
+    "weight": [
+        "weight", "mass", "poids", "wt", "gewicht", "masse"
+    ],
+
+    "remarks": [
+        "remarks", "remark", "notes", "note", "comments",
+        "comment", "observations"
+    ],
 }
+
 
 _EXACT: Dict[str, str] = {}
 for _key, _names in SYNONYMS.items():
@@ -76,11 +130,14 @@ def _tok(category: str, *tokens: str) -> None:
         TOKEN_CATEGORY[t] = category
 
 
-_tok("item", "mark", "marks", "item", "items", "pos", "position", "repere", "rep", "itm", "mk")
+_tok("item", "mark", "marks", "item", "items", "pos", "position", "repere", "rep", "itm", "mk",
+     "find", "sno", "s", "sl", "sr", "serial", "balloon")
 _tok("name", "designation", "description", "desc", "descr", "name", "component", "nomenclature", "benennung")
 _tok("partno", "part", "article", "catalog", "catalogue", "pn", "drawing", "dwg")
-_tok("qty", "qty", "quantity", "qte", "quantite", "nb", "nbr", "pcs", "pieces", "menge", "stk", "stuck", "count", "off")
-_tok("material", "material", "materials", "matiere", "materiau", "werkstoff", "mat", "grade")
+_tok("qty", "qty", "quantity", "qte", "quantite", "nb", "nbr", "pcs", "pieces", "menge",
+     "stk", "stuck", "count", "off", "reqd", "req", "required")
+_tok("material", "material", "materials", "matiere", "materiau", "werkstoff", "mat", "grade",
+     "matl", "mtl")
 _tok("supplier", "supplier", "vendor", "manufacturer", "maker", "fournisseur")
 _tok("dims", "weight", "mass", "poids", "wt", "gewicht", "length", "longueur", "thickness", "epaisseur",
      "width", "largeur", "height", "hauteur", "diameter", "dia", "dimension", "dimensions", "size")

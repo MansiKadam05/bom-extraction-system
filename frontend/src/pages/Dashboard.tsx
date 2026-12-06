@@ -149,18 +149,6 @@ export default function Dashboard() {
 
               {phase === "done" && working && (
                 <>
-                  <MetadataCard result={working} />
-                  <WarningsPanel warnings={working.warnings} />
-
-                  {working.bom_tables.length === 0 ? (
-                    <div className="card p-6 text-center text-sm text-steel-600">
-                      <Layers className="mx-auto mb-2 h-8 w-8 text-steel-400" />
-                      No BOM table was detected. If this drawing is a scan, try "Force OCR" and extract again.
-                    </div>
-                  ) : (
-                    working.bom_tables.map((t, i) => <BomTable key={t.table_id} table={t} onChange={(nt) => onTableChange(i, nt)} />)
-                  )}
-
                   <div className="card flex flex-wrap items-center gap-3 p-4">
                     <button className="btn btn-primary" onClick={download} disabled={downloading}>
                       <Download className="h-4 w-4" /> {downloading ? "Preparing..." : "Download JSON"}
@@ -172,6 +160,18 @@ export default function Dashboard() {
                   </div>
 
                   {exported && <JsonPreview data={exported} />}
+
+                  <MetadataCard result={working} />
+                  <WarningsPanel warnings={working.warnings} />
+
+                  {working.bom_tables.length === 0 ? (
+                    <div className="card p-6 text-center text-sm text-steel-600">
+                      <Layers className="mx-auto mb-2 h-8 w-8 text-steel-400" />
+                      No BOM table was detected. If this drawing is a scan, try "Force OCR" and extract again.
+                    </div>
+                  ) : (
+                    working.bom_tables.map((t, i) => <BomTable key={t.table_id} table={t} onChange={(nt) => onTableChange(i, nt)} />)
+                  )}
                 </>
               )}
             </div>
