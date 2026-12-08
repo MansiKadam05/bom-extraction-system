@@ -1,0 +1,13 @@
+# --- web service ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pydantic>=2.6
+
+# --- PDF / vision / OCR ---
+PyMuPDF>=1.24.2        # primary PDF engine (text, coordinates, rendering, table finder)
+pdfplumber>=0.11       # fallback engine + extra table support
+opencv-python-headless>=4.9
+numpy>=1.26
+pytesseract>=0.3.10    # needs the Tesseract program installed (see README)
+python-dotenv>=1.0
