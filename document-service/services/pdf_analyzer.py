@@ -52,15 +52,16 @@ def _ocr_page(doc: PDFDocument, index: int, page: PageData, warnings: List[str])
         )
         return
     try:
-        img, zoom = doc.render_page(
-    index,
-    dpi=int(os.getenv("OCR_DPI", "200")),
-    max_side=int(os.getenv("OCR_MAX_SIDE", "4500")),
-)
+        longest_pt = max(page.width, page.height)
+        # small pages (e.g. a screenshot) are enlarged so tiny letters stay readable;
+        # big sheets (A3 and up) keep the cheaper setting
+        dpi = max(int(os.getenv("OCR_DPI", "250")), int(72 * 3500 / longest_pt))
+        img, zoom = doc.render_page(index, dpi=dpi, max_side=int(os.getenv("OCR_MAX_SIDE", "4500")))
         clean = preprocess_for_ocr(img)
         words = run_ocr(clean, zoom)
         page.words = words
         page.ocr_image = clean
+        page.ocr_gray = img
         page.ocr_scale = zoom
         page.mode = "ocr"
         page.ocr_engine = "tesseract"

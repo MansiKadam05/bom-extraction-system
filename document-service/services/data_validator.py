@@ -35,7 +35,7 @@ def _is_repeated_header(cells: List[str]) -> bool:
 
 
 def validate_table(raw: RawTable, table_no: int) -> Optional[ValidatedTable]:
-    mappings: List[HeadingMapping] = map_headings(raw.headings)
+    mappings: List[HeadingMapping] = map_headings(raw.headings, fuzzy=raw.ocr)
     warnings: List[str] = list(raw.notes)
     keys = [m.key for m in mappings]
 

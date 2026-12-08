@@ -65,6 +65,7 @@ class PageData:
     ocr_engine: Optional[str] = None
     ocr_image: Optional[np.ndarray] = None   # pre-processed image used for OCR (kept for cell re-reads)
     ocr_scale: float = 1.0                   # pixels per PDF point of ocr_image
+    ocr_gray: Optional[np.ndarray] = None    # un-thresholded render, second opinion for digit reads
 
     @property
     def has_text(self) -> bool:
@@ -256,3 +257,39 @@ class PDFDocument:
                 pass
             grids.append(Grid(tuple(t.bbox), rows, edges))
         return grids
+
+    # ------------------------------------------------------------------ circles (balloons)
+    def find_circles(self, index: int) -> List[Tuple[float, float, float, float]]:
+        """Bounding boxes of small round vector shapes (candidate drawing balloons)."""
+        try:
+            if self._fitz is not None:
+                return self._circles_fitz(index)
+            return self._circles_plumber(index)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("circle detection failed on page %s: %s", index + 1, exc)
+            return []
+
+    @staticmethod
+    def _round_enough(w: float, h: float) -> bool:
+        return 6 <= w <= 60 and 6 <= h <= 60 and 0.75 <= w / h <= 1.34
+
+    def _circles_fitz(self, index: int):
+        page = self._fitz[index]
+        out = []
+        for d in page.get_drawings():
+            r = d["rect"] * page.rotation_matrix
+            if not self._round_enough(r.width, r.height):
+                continue
+            kinds = [it[0] for it in d["items"]]
+            if kinds.count("c") >= 4 or kinds.count("l") >= 12:   # bezier circle or many-sided polygon
+                out.append((r.x0, r.y0, r.x1, r.y1))
+        return out
+
+    def _circles_plumber(self, index: int):
+        page = self._plumber.pages[index]
+        out = []
+        for c in page.curves:
+            w, h = c["x1"] - c["x0"], c["bottom"] - c["top"]
+            if self._round_enough(w, h):
+                out.append((c["x0"], c["top"], c["x1"], c["bottom"]))
+        return out

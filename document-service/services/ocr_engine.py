@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import shutil
-from typing import List
+from typing import List, Tuple
 
 import numpy as np
 
@@ -31,6 +32,11 @@ def _configure() -> None:
         pytesseract.pytesseract.tesseract_cmd = cmd
 
 
+def fix_ocr_token(text: str) -> str:
+    """Repair a systematic OCR slip seen in material codes: '$275JR' -> 'S275JR'."""
+    return re.sub(r"(?<![\d$])\$(?=\d)", "S", text)
+
+
 def ocr_available() -> bool:
     if not HAS_PYTESSERACT:
         return False
@@ -55,8 +61,8 @@ def run_ocr(image: np.ndarray, px_per_pt: float, psm: int | None = None, min_con
 
     words: List[Word] = []
     for i, raw in enumerate(data["text"]):
-        text = clean_text(raw)
-        if not text:
+        text = fix_ocr_token(clean_text(raw))
+        if not text or re.fullmatch(r"[|_\\/]+", text):      # table-line remnants are not text
             continue
         try:
             conf = float(data["conf"][i])
@@ -101,3 +107,37 @@ def ocr_digits_cell(image: np.ndarray, x0: float, y0: float, x1: float, y1: floa
         if txt:
             return txt
     return ""
+
+
+def ocr_digit_strip(image: np.ndarray, x0: float, y0: float, x1: float, y1: float,
+                    px_per_pt: float, extra_chars: str = ".,-") -> List[Tuple[str, float]]:
+    """Read one narrow column (item numbers, quantities) as a block of digits.
+
+    Returns [(text, y_centre_in_points), ...].  Reading the whole strip at once is far more reliable
+    for lone one-digit cells than reading the page, because Tesseract then sees them as a column.
+    """
+    import cv2
+
+    if not ocr_available():
+        return []
+    h, w = image.shape[:2]
+    ax0, ay0 = max(int(x0 * px_per_pt), 0), max(int(y0 * px_per_pt), 0)
+    ax1, ay1 = min(int(x1 * px_per_pt), w), min(int(y1 * px_per_pt), h)
+    if ax1 - ax0 < 4 or ay1 - ay0 < 4:
+        return []
+    crop = cv2.resize(image[ay0:ay1, ax0:ax1], None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+    crop = cv2.copyMakeBorder(crop, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255)
+    try:
+        d = pytesseract.image_to_data(
+            crop, lang=os.getenv("OCR_LANG", "eng"),
+            config=f"--oem 3 --psm 6 -c tessedit_char_whitelist=0123456789{extra_chars}",
+            output_type=pytesseract.Output.DICT,
+        )
+    except Exception:  # noqa: BLE001
+        return []
+    out: List[Tuple[str, float]] = []
+    for i, t in enumerate(d["text"]):
+        t = clean_text(t).strip(".-")
+        if t:
+            out.append((t, y0 + ((d["top"][i] - 20) + d["height"][i] / 2) / 3 / px_per_pt))
+    return out

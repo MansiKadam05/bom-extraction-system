@@ -13,6 +13,7 @@ class PageInfo(BaseModel):
     word_count: int
     width_pt: float
     height_pt: float
+    drawing_number: Optional[str] = None
 
 
 class DocumentInfo(BaseModel):
